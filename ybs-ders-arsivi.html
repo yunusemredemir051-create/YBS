@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>YBS Ders Arşivi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1a1a24;
+    --surface3: #22222e;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(108,99,255,0.3);
+    --cyan: #22d3ee;
+    --cyan-dim: rgba(34,211,238,0.12);
+    --text: #f0eeff;
+    --text2: #9090a8;
+    --text3: #55556a;
+    --border: rgba(255,255,255,0.06);
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -120px;
+    left: -80px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(108,99,255,0.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: 100px;
+    right: -100px;
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(34,211,238,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+    position: relative;
+    z-index: 10;
+  }
+
+  .status-right { display: flex; gap: 6px; align-items: center; }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 20px 24px 28px;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 22px;
+  }
+
+  .app-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 11px;
+    color: var(--accent2);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .app-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .header-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; color: white; font-weight: 700;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .greeting { font-size: 13px; color: var(--text2); margin-bottom: 4px; font-weight: 300; }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+  }
+
+  h1 span {
+    background: linear-gradient(90deg, #fff 30%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 300;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    padding: 0 24px 24px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .stat-chip {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent2);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* SEARCH */
+  .search-wrap {
+    padding: 0 24px 20px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .search-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    gap: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .search-box:focus-within {
+    border-color: var(--accent);
+    background: var(--surface2);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .search-box i { color: var(--text3); font-size: 14px; flex-shrink: 0; }
+
+  .search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    padding: 15px 0;
+  }
+
+  .search-box input::placeholder { color: var(--text3); }
+
+  .search-clear {
+    background: var(--surface3);
+    border: none;
+    color: var(--text2);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: none;
+    align-items: center; justify-content: center;
+    font-size: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .search-clear.visible { display: flex; }
+
+  /* CONTENT */
+  .content {
+    padding: 0 16px 100px;
+    position: relative;
+    z-index: 10;
+  }
+
+  /* YEAR SECTION */
+  .year-section {
+    margin-bottom: 12px;
+  }
+
+  .year-toggle {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    color: var(--text);
+    text-align: left;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .year-toggle::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, var(--accent-glow) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .year-toggle.open::before { opacity: 1; }
+  .year-toggle.open { border-color: rgba(108,99,255,0.3); }
+
+  .year-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .y1 .year-icon { background: rgba(108,99,255,0.15); color: var(--accent2); }
+  .y2 .year-icon { background: rgba(34,211,238,0.12); color: var(--cyan); }
+  .y3 .year-icon { background: rgba(167,139,250,0.15); color: #c4b5fd; }
+
+  .year-info { flex: 1; min-width: 0; }
+
+  .year-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+  }
+
+  .year-meta {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .year-chevron {
+    color: var(--text3);
+    font-size: 14px;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    flex-shrink: 0;
+  }
+
+  .year-toggle.open .year-chevron { transform: rotate(180deg); color: var(--accent2); }
+
+  /* YEAR BODY */
+  .year-body {
+    display: none;
+    padding: 8px 0 0;
+  }
+
+  .year-body.open { display: block; }
+
+  /* TERM SECTION */
+  .term-section {
+    margin-bottom: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .term-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    color: var(--text2);
+    text-align: left;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    border-bottom: 1px solid transparent;
+  }
+
+  .term-toggle.open {
+    color: var(--text);
+    background: var(--surface2);
+    border-bottom-color: var(--border);
+  }
+
+  .term-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .t1 .term-dot { background: #818cf8; box-shadow: 0 0 6px #818cf8; }
+  .t2 .term-dot { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+
+  .term-chevron {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text3);
+    transition: transform 0.25s;
+  }
+
+  .term-toggle.open .term-chevron { transform: rotate(180deg); }
+
+  /* TERM BODY */
+  .term-body {
+    display: none;
+    padding: 10px 12px 12px;
+    background: var(--glass);
+  }
+
+  .term-body.open { display: block; }
+
+  /* COURSE CARD */
+  .course-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    margin-bottom: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .course-card:last-child { margin-bottom: 0; }
+
+  .course-card:active {
+    transform: scale(0.98);
+    background: var(--surface3);
+  }
+
+  .course-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    min-width: 20px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .course-name {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text);
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .action-btns {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .act-btn {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    color: var(--text3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .act-btn:hover, .act-btn:active {
+    background: rgba(108,99,255,0.15);
+    border-color: rgba(108,99,255,0.3);
+    color: var(--accent2);
+  }
+
+  .act-btn.pdf:hover, .act-btn.pdf:active {
+    background: rgba(239,68,68,0.12);
+    border-color: rgba(239,68,68,0.25);
+    color: #f87171;
+  }
+
+  .act-btn.video:hover, .act-btn.video:active {
+    background: rgba(34,211,238,0.1);
+    border-color: rgba(34,211,238,0.25);
+    color: var(--cyan);
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    display: none;
+  }
+
+  .empty-state.visible { display: block; }
+
+  .empty-icon {
+    font-size: 40px;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  .empty-title { font-size: 16px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; color: var(--text3); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: rgba(13,13,20,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 10px 24px 20px;
+    gap: 0;
+    z-index: 100;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text3);
+    font-size: 10px;
+    cursor: pointer;
+    transition: color 0.2s;
+    padding: 6px 0;
+  }
+
+  .nav-item.active { color: var(--accent2); }
+  .nav-item i { font-size: 20px; }
+
+  /* SEARCH RESULTS MODE */
+  .search-results-area {
+    display: none;
+    padding: 0 16px 100px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .search-results-area.visible { display: block; }
+
+  .results-header {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card:active { transform: scale(0.98); }
+
+  .result-icon {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: rgba(108,99,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    color: var(--accent2);
+    flex-shrink: 0;
+  }
+
+  .result-info { flex: 1; min-width: 0; }
+  .result-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .result-meta { font-size: 11px; color: var(--text3); }
+
+  .highlight { color: var(--accent2); font-weight: 600; }
+
+  /* SCROLL HIDE STATS */
+  .collapsible-header {
+    transition: all 0.3s;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+
+<div class="status-bar">
+  <span id="clock">--:--</span>
+  <div class="status-right">
+    <i class="fa-solid fa-wifi" style="font-size:12px"></i>
+    <i class="fa-solid fa-battery-three-quarters" style="font-size:12px"></i>
+  </div>
+</div>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="app-badge">YBS · Arşiv</div>
+    </div>
+    <div class="header-avatar">YE</div>
+  </div>
+  <p class="greeting">Merhaba, Yunus 👋</p>
+  <h1><span>Ders Arşivi</span></h1>
+  <p class="subtitle">Tüm materyaller tek bir yerde</p>
+</header>
+
+<div class="stats-row">
+  <div class="stat-chip">
+    <div class="stat-num">3</div>
+    <div class="stat-label">Sınıf</div>
+  </div>
+  <div class="stat-chip">
+    <div class="stat-num">6</div>
+    <div class="stat-label">Dönem</div>
+  </div>
+  <div class="stat-chip">
+    <div class="stat-num" id="total-count">0</div>
+    <div class="stat-label">Ders</div>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="text" id="searchInput" placeholder="Ders ara..." autocomplete="off" spellcheck="false">
+    <button class="search-clear" id="clearBtn"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+</div>
+
+<div class="content" id="mainContent"></div>
+
+<div class="search-results-area" id="searchArea">
+  <div class="results-header" id="resultsHeader"></div>
+  <div id="searchResults"></div>
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+    <div class="empty-title">Sonuç bulunamadı</div>
+    <div class="empty-sub">Farklı bir arama terimi deneyin</div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <div class="nav-item active">
+    <i class="fa-solid fa-book"></i>
+    <span>Dersler</span>
+  </div>
+  <div class="nav-item">
+    <i class="fa-regular fa-bookmark"></i>
+    <span>Kaydedilen</span>
+  </div>
+  <div class="nav-item">
+    <i class="fa-solid fa-calendar"></i>
+    <span>Takvim</span>
+  </div>
+  <div class="nav-item">
+    <i class="fa-regular fa-user"></i>
+    <span>Profil</span>
+  </div>
+</nav>
+
+<script>
+const allData = {
+  "1. Sınıf": {
+    icon: "fa-solid fa-seedling",
+    colorClass: "y1",
+    terms: {
+      "1. Dönem": ["Algoritma ve Programlamaya Giriş", "Bilişim Sistemleri ve Teknolojilerine Giriş", "İşletme Yönetimi", "İşletme Matematiği I", "Muhasebe I", "Mikro İktisat"],
+      "2. Dönem": ["Muhasebe II", "Makro İktisat", "Yöntem ve Organizasyon", "Nesne Tabanlı Programlama I", "Veri Tabanına Giriş", "İşletme Matematiği II", "Türk Dili II", "İngilizce II"]
+    }
+  },
+  "2. Sınıf": {
+    icon: "fa-solid fa-layer-group",
+    colorClass: "y2",
+    terms: {
+      "1. Dönem": ["İstatistik", "Web Tabanlı Uygulama Geliştirme", "Nesne Tabanlı Programlama II", "Finansal Yönetim", "Pazarlama İlkeleri", "Bilgisayar Donanımı"],
+      "2. Dönem": ["Bilişim İngilizcesi I", "Araştırma Yöntemleri", "Veri İletişimi ve Ağlar", "Finansal Yönetim II", "Yönetimsel İletişim", "Üretim Yönetimi"]
+    }
+  },
+  "3. Sınıf": {
+    icon: "fa-solid fa-rocket",
+    colorClass: "y3",
+    terms: {
+      "1. Dönem": ["Yöneylem Araştırması", "Veri Madenciliği", "Sistem Analizi ve Tasarımı", "Bilişim Hukuku", "Veri Tabanı Sistemleri", "Proje Yönetimi", "Staj-1"],
+      "2. Dönem": ["Kurumsal Bilgi Sistemleri", "Büyük Veri ve İş Analitiği", "Web Tasarımı Teknikleri", "İş Uygulamaları Geliştirme", "Karar Vermede Sayısal Analiz", "Elektronik Ticaret ve İş Analitiği"]
+    }
+  }
+};
+
+let totalCourses = 0;
+
+function buildUI() {
+  const container = document.getElementById('mainContent');
+  Object.entries(allData).forEach(([yearName, yearData], yi) => {
+    let allTermCourses = 0;
+    Object.values(yearData.terms).forEach(c => allTermCourses += c.length);
+    totalCourses += allTermCourses;
+
+    const ys = document.createElement('div');
+    ys.className = `year-section ${yearData.colorClass}`;
+
+    const yBtn = document.createElement('button');
+    yBtn.className = `year-toggle`;
+    yBtn.innerHTML = `
+      <div class="year-icon"><i class="${yearData.icon}"></i></div>
+      <div class="year-info">
+        <div class="year-name">${yearName}</div>
+        <div class="year-meta">${allTermCourses} ders · 2 dönem</div>
+      </div>
+      <i class="fa-solid fa-chevron-down year-chevron"></i>
+    `;
+
+    const yBody = document.createElement('div');
+    yBody.className = 'year-body';
+
+    Object.entries(yearData.terms).forEach(([termName, courses], ti) => {
+      const ts = document.createElement('div');
+      ts.className = `term-section t${ti + 1}`;
+
+      const tBtn = document.createElement('button');
+      tBtn.className = 'term-toggle';
+      tBtn.innerHTML = `
+        <div class="term-dot"></div>
+        <span>${termName}</span>
+        <span style="font-size:10px;color:var(--text3);margin-left:auto;margin-right:8px;font-family:'JetBrains Mono',monospace">${courses.length}</span>
+        <i class="fa-solid fa-chevron-down term-chevron"></i>
+      `;
+
+      const tBody = document.createElement('div');
+      tBody.className = 'term-body';
+
+      courses.forEach((course, ci) => {
+        const card = document.createElement('div');
+        card.className = 'course-card';
+        card.dataset.name = course;
+        card.dataset.year = yearName;
+        card.dataset.term = termName;
+        card.innerHTML = `
+          <span class="course-num">${String(ci + 1).padStart(2, '0')}</span>
+          <span class="course-name">${course}</span>
+          <div class="action-btns">
+            <button class="act-btn pdf" title="PDF"><i class="fa-regular fa-file-pdf"></i></button>
+            <button class="act-btn video" title="Video"><i class="fa-solid fa-play"></i></button>
+            <button class="act-btn" title="Not"><i class="fa-regular fa-note-sticky"></i></button>
+          </div>
+        `;
+        tBody.appendChild(card);
+      });
+
+      tBtn.addEventListener('click', () => {
+        const open = tBody.classList.toggle('open');
+        tBtn.classList.toggle('open', open);
+      });
+
+      ts.appendChild(tBtn);
+      ts.appendChild(tBody);
+      yBody.appendChild(ts);
+    });
+
+    yBtn.addEventListener('click', () => {
+      const open = yBody.classList.toggle('open');
+      yBtn.classList.toggle('open', open);
+    });
+
+    ys.appendChild(yBtn);
+    ys.appendChild(yBody);
+    container.appendChild(ys);
+  });
+
+  document.getElementById('total-count').textContent = totalCourses;
+}
+
+function getAllCourses() {
+  const list = [];
+  Object.entries(allData).forEach(([year, yd]) => {
+    Object.entries(yd.terms).forEach(([term, courses]) => {
+      courses.forEach(name => list.push({ name, year, term }));
+    });
+  });
+  return list;
+}
+
+function highlightText(text, query) {
+  if (!query) return text;
+  const idx = text.toLocaleLowerCase('tr-TR').indexOf(query.toLocaleLowerCase('tr-TR'));
+  if (idx === -1) return text;
+  return text.slice(0, idx) + `<span class="highlight">${text.slice(idx, idx + query.length)}</span>` + text.slice(idx + query.length);
+}
+
+const searchInput = document.getElementById('searchInput');
+const clearBtn = document.getElementById('clearBtn');
+const mainContent = document.getElementById('mainContent');
+const searchArea = document.getElementById('searchArea');
+const searchResults = document.getElementById('searchResults');
+const resultsHeader = document.getElementById('resultsHeader');
+const emptyState = document.getElementById('emptyState');
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim();
+  clearBtn.classList.toggle('visible', q.length > 0);
+
+  if (!q) {
+    mainContent.style.display = 'block';
+    searchArea.classList.remove('visible');
+    return;
+  }
+
+  mainContent.style.display = 'none';
+  searchArea.classList.add('visible');
+
+  const all = getAllCourses();
+  const filtered = all.filter(c => c.name.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')));
+
+  searchResults.innerHTML = '';
+  emptyState.classList.toggle('visible', filtered.length === 0);
+  resultsHeader.textContent = filtered.length > 0 ? `${filtered.length} sonuç bulundu` : '';
+
+  filtered.forEach((c, i) => {
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    card.style.animationDelay = `${i * 30}ms`;
+    card.innerHTML = `
+      <div class="result-icon"><i class="fa-solid fa-book-open"></i></div>
+      <div class="result-info">
+        <div class="result-name">${highlightText(c.name, q)}</div>
+        <div class="result-meta">${c.year} · ${c.term}</div>
+      </div>
+      <div class="action-btns">
+        <button class="act-btn pdf" title="PDF"><i class="fa-regular fa-file-pdf"></i></button>
+        <button class="act-btn video" title="Video"><i class="fa-solid fa-play"></i></button>
+      </div>
+    `;
+    searchResults.appendChild(card);
+  });
+});
+
+clearBtn.addEventListener('click', () => {
+  searchInput.value = '';
+  clearBtn.classList.remove('visible');
+  mainContent.style.display = 'block';
+  searchArea.classList.remove('visible');
+  searchInput.focus();
+});
+
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('clock').textContent = `${h}:${m}`;
+}
+
+buildUI();
+updateClock();
+setInterval(updateClock, 10000);
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function() {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
